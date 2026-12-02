@@ -2,6 +2,10 @@
 
 Reviewed on 20 October 2026. Each of the fifteen linked Unsplash photo pages displayed the listed author and “Free to use under the Unsplash License”. The bundled wallpapers, thumbnails and material fields derive from these photos. Keep these credits with redistributions and follow the [Unsplash License](https://unsplash.com/license).
 
+## Personal collection (unverified)
+
+On 2 December 2026 the owner added 41 images from their own `~/Pictures` folder, credited "Unknown (personal collection)" in `app/assets/wallpapers/SOURCES.json`. Many are downloaded wallpapers and artwork whose authors and licences have not been checked. They are **not cleared for redistribution**: do not include them in a public release or public download without first establishing permission, and remove them before publishing this fork's assets.
+
 | Wallpaper | Photographer | Source |
 | --- | --- | --- |
 | Misty coast | Ganapathy Kumar | [Photo page](https://unsplash.com/photos/n4VMQZIkgDg) |

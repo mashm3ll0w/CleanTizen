@@ -31,6 +31,56 @@ PHOTOS = [
     ('alpine', 'Alpine glow', 'cristina-gottardi-CSpjU6hYo_0-unsplash.jpg', 'Cristina Gottardi', 'CSpjU6hYo_0', 'light'),
 ]
 COVER_IDS = {'summit', 'goldcoast', 'sydney', 'amber', 'mint', 'alpine'}
+# Owner's personal collection (~/Pictures), added 2 December 2026. Sources and licences are
+# unverified: these are not redistributable under the terms in THIRD_PARTY_NOTICES.md.
+PERSONAL = [
+    ('orbit-sunrise', 'Orbital sunrise', '03.JPG'),
+    ('black-hole', 'Black hole', 'BH_wip_v18_1080p_planet.jpg'),
+    ('capsule-orbit', 'Capsule in orbit', 'Photo by SpaceX.jpg'),
+    ('flying-concept', 'Flying concept', 'Porsche-Boeing2.jpeg'),
+    ('kaiju', 'Kaiju', 'RDT_20210528_1557591137408615455857683.jpg'),
+    ('sunset-pier', 'Sunset pier', 'Sunset by the Pier.jpg'),
+    ('sky-limit', 'Sky is the limit', 'bastien-grivet-sky-is-the-limit-sd.jpg'),
+    ('ember-city', 'Ember city', 'cyberpunk-city.jpg'),
+    ('neon-skyline', 'Neon skyline', 'iLbF72.jpg'),
+    ('violet-peaks', 'Violet peaks', 'iuGCP7.jpg'),
+    ('moonrise-ridge', 'Moonrise ridge', 'iuvTmi.jpg'),
+    ('crescent-flight', 'Crescent flight', 'iuvgRK.jpg'),
+    ('city-dusk', 'City at dusk', 'kevin-bosc-4e9eeHdiBi0-unsplash.jpg'),
+    ('shattered-moon', 'Shattered moon', 'titanfall.jpg'),
+    ('ember-lake', 'Ember lake', 'wallhaven-0p157e.jpg'),
+    ('golden-towers', 'Golden towers', 'wallhaven-3911w9.jpg'),
+    ('crimson-operator', 'Crimson operator', 'wallhaven-3q6m6y.png'),
+    ('pastel-skyline', 'Pastel skyline', 'wallhaven-3z7813.png'),
+    ('light-trails', 'Light trails', 'wallhaven-4ok669.jpg'),
+    ('dandelion', 'Dandelion', 'wallhaven-5d7ov1.jpg'),
+    ('ringed-planet', 'Ringed planet', 'wallhaven-7jeozo.jpg'),
+    ('power-lines', 'Power-line sunset', 'wallhaven-8o5x3j.jpg'),
+    ('sea-sunset', 'Sea sunset', 'wallhaven-8xk2wk.jpg'),
+    ('green-operator', 'Green operator', 'wallhaven-d67kjj.jpg'),
+    ('pine-forest', 'Pine forest', 'wallhaven-eyqgko.png'),
+    ('portal', 'Portal', 'wallhaven-g7jg63.png'),
+    ('deep-one', 'Deep one', 'wallhaven-g89pqd.jpg'),
+    ('astronaut', 'Astronaut', 'wallhaven-g8dm6e.jpg'),
+    ('blade', 'Blade', 'wallhaven-gp8pdq.jpg'),
+    ('night-bridge', 'Night bridge', 'wallhaven-gpg5ql.jpg'),
+    ('magenta-sun', 'Magenta sun', 'wallhaven-k81776.jpg'),
+    ('red-skyline', 'Red skyline', 'wallhaven-l8vo6r.jpg'),
+    ('dragon-city', 'Dragon city', 'wallhaven-lydkg2.jpg'),
+    ('wave', 'Wave', 'wallhaven-nmm6q9.jpg'),
+    ('city-leap', 'City leap', 'wallhaven-wyw8wr.jpg'),
+    ('lamplight', 'Lamplight', 'wallhaven-y899md.jpg'),
+    ('red-operator', 'Red operator', 'wallhaven-yq9z1x.png'),
+    ('night-city', 'Night city', 'wallhaven-yx65mg.png'),
+    ('horned-figure', 'Horned figure', 'wallhaven-zmvp9g.jpg'),
+    ('red-boat', 'Red boat', 'wallhaven-zpoxyj.png'),
+    ('full-moon', 'Full moon', 'wp4030076.png'),
+]
+# Dropped from ~/Pictures: too small for 1920 x 1080 without upscaling, or not a picture.
+DROPPED = ['computer-cyber.jpg', 'grzegorz-rutkowski-dragons-breath-1920-2.jpg',
+           'wallhaven-4yqz2l.jpg', 'wallhaven-e7opdr.png', 'wallhaven-w8531r.png']
+PHOTOS += [(id, name, filename, 'Unknown (personal collection)', None, None) for id, name, filename in PERSONAL]
+COVER_IDS |= {photo[0] for photo in PERSONAL}
 
 
 def file_hash(path):
@@ -66,8 +116,8 @@ def prepare_cover(path, id, Image, ImageOps):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path,
-                        help='Folder containing the selected original Unsplash filenames')
-    parser.add_argument('--ids', help='Comma-separated wallpaper IDs; default: all 15')
+                        help='Folder containing the selected original filenames')
+    parser.add_argument('--ids', help='Comma-separated wallpaper IDs; default: all')
     args = parser.parse_args()
     requested = None if args.ids is None else {id.strip() for id in args.ids.split(',')}
     known = {photo[0] for photo in PHOTOS}
@@ -86,7 +136,7 @@ def main():
         try:
             from PIL import Image, ImageOps
         except ImportError:
-            parser.error('The six newer photos require Pillow. See docs/assets.md.')
+            parser.error('Photos after the original nine require Pillow. See docs/assets.md.')
 
     OUTPUT.mkdir(parents=True, exist_ok=True)
     items = []
@@ -103,7 +153,8 @@ def main():
         items.append(dict(
             id=id, name=name, src='assets/wallpapers/' + background.name,
             thumb='assets/wallpapers/' + thumbnail.name, pos='50% 50%',
-            tone=tone, credit=credit, source='https://unsplash.com/photos/' + source,
+            tone=tone, credit=credit,
+            source='https://unsplash.com/photos/' + source if source else 'unverified: ~/Pictures/' + filename,
             originalBytes=path.stat().st_size, backgroundBytes=background.stat().st_size,
             thumbnailBytes=thumbnail.stat().st_size, originalSha256=original_hash,
             backgroundSha256=file_hash(background), thumbnailSha256=file_hash(thumbnail),
