@@ -251,6 +251,7 @@ try {
     await page({ seed: { dock: [], wallpaper: 'missing', mode: 'constructor', theme: 'constructor' } });
     const s = await state();
     check('Invalid values recover usable bounded Home', s.dock.length >= 1 && s.dock.length <= 9 && walls.some(w => w.id === s.wallpaper) && ['fixed', 'open', '5', '15', '60'].includes(s.mode), s);
+    check('Empty Home recovers the default Netflix, YouTube, Spotify and Apple Music dock', same(s.dock, ['netflix', 'youtube', SPOTIFY, 'applemusic']) && s.appRecords.some(r => r.id === SPOTIFY && r.appId === SPOTIFY && r.brand === 'spotify') && await current.locator('[data-action="home.app.' + SPOTIFY + '"]').count() === 1, s);
     await closePage();
     await page({ seed: baseline({ dock: [EXTRA, 'netflix'], lastApp: EXTRA }), catalogFailure: true });
     await library();
