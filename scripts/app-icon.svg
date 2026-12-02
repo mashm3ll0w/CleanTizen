@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- CleanFrame app icon source. Render with: node scripts/build-app-icon.mjs -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b2f29"/>
+      <stop offset="1" stop-color="#1e211c"/>
+    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a5446"/>
+      <stop offset="1" stop-color="#6b6f58"/>
+    </linearGradient>
+    <clipPath id="photo">
+      <rect x="132" y="148" width="248" height="216" rx="18"/>
+    </clipPath>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <!-- The frame -->
+  <rect x="104" y="120" width="304" height="272" rx="40" fill="none" stroke="#e2e5d4" stroke-width="22"/>
+  <!-- The photograph: sun over two ridges -->
+  <g clip-path="url(#photo)">
+    <rect x="132" y="148" width="248" height="216" fill="url(#sky)"/>
+    <circle cx="316" cy="214" r="30" fill="#e2e5d4"/>
+    <path d="M118 380 L214 262 L262 316 L312 262 L400 368 L400 380 Z" fill="#e2e5d4" fill-opacity=".55"/>
+    <path d="M118 380 L196 300 L250 350 L300 304 L400 380 Z" fill="#e2e5d4"/>
+  </g>
+</svg>
