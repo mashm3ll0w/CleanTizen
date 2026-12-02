@@ -358,9 +358,44 @@ git commit -m "Describe the change"
 | Apps on Home for a fresh install | `DEFAULT_HOME` in `app/main.js`. Existing installs keep their saved dock; use the on-TV editor instead. |
 | Built-in app launch IDs | `PRIMARY_APPS` in `app/main.js` and `IDS` in `app/device.js`, using IDs from `tv-apps.txt` |
 | The date format under the clock | `dateText` in `app/main.js` |
+| The app's icon in the TV's Apps row | `scripts/app-icon.html`, then regenerate it. See "Change the app icon" below. |
 | Wallpapers | Follow `docs/assets.md`. In short: add the file to `PERSONAL` in `scripts/prepare-wallpapers.py`, run `uv run --no-project --with pillow python scripts/prepare-wallpapers.py <PHOTO_FOLDER> --ids <ID>`, copy the results into `app/assets/wallpapers/`, add entries to `SOURCES.json` and `catalog.js`, run `node scripts/build-materials.mjs <ID>`, and copy those results into place. |
 
 **Images you don't have the rights to** (most downloaded wallpapers) must not go into a public copy of this repo. Don't push them to a public GitHub fork.
+
+### Change the app icon
+
+The icon the TV shows in its Apps row is `app/icon.png`, declared in `app/config.xml`. It is the word **CleanFrame** in the app's own font (Manrope) on a dark background, made from a small HTML page so it's easy to edit.
+
+1. Open `scripts/app-icon.html` in a text editor. You can change:
+   - the background colour: `background: #242722`
+   - the text colour: `color: #e2e5d4`
+   - the text size: `font-size: 38px`
+   - the wording: the two `<span>` texts, `Clean` and `Frame`
+2. Regenerate the PNG:
+
+   ```sh
+   node scripts/build-app-icon.mjs
+   ```
+
+   It prints `Wrote app/icon.png` and the title's width. It refuses to write the file if the font didn't load or the text is too wide; make the text shorter or the `font-size` smaller and run it again.
+3. Open `app/icon.png` to check it (in Finder, select it and press Space).
+4. Build, install and launch as usual:
+
+   ```sh
+   npm run check
+   npm run package
+   npm run tv:install
+   npm run tv:launch
+   ```
+
+5. Look at the TV's **Apps** row. If it still shows the old icon, turn the TV off and on again to clear Samsung's icon cache.
+
+Tips:
+
+- **Keep it 256 x 256 pixels.** That size is known to display correctly. A 512-pixel, picture-style version looked like a broken-image symbol on the reference TV; it's not known whether the size or the design caused that, so avoid both.
+- **Avoid picture-style icons** such as a frame around a landscape. They look like the standard "image not found" symbol. Plain text or a simple shape works best.
+- To use your own image instead, save a 256 x 256 PNG as `app/icon.png` and skip steps 1 to 2.
 
 ---
 
@@ -377,6 +412,8 @@ git commit -m "Describe the change"
 | `python3` is still 3.9 | Put `~/.local/bin` first in your PATH (step 1.3). |
 | `node` or `npm` not found in a new Terminal | Run `nvm use 24`, or `nvm alias default 24` once. |
 | The TV's IP address changed | Update `.local/device.json`, then run `sdb connect` with the new address. If your Mac's address changed, update Host PC IP in Developer Mode too. |
+| The Apps row still shows the old icon after an install | Turn the TV off and on again; Samsung caches app icons. |
+| The Apps row shows a broken-image symbol for CleanFrame | Make sure `app/icon.png` is a 256 x 256 PNG and isn't a picture-style image, then package and install again. See "Change the app icon". |
 
 ## Removing CleanFrame
 
