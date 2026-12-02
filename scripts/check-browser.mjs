@@ -577,7 +577,7 @@ try {
       if (font === 'newsreader') {
         for (const layout of ['list', 'dock']) for (const controls of ['icons', 'both', 'text']) {
           await look({ layout, controls });
-          const wrong = await current.evaluate(() => [...document.querySelectorAll('.home .clock, .home .u, .home .u-label, .home .ph-name, .home .tile .label, .home .app-focus-name, .home .util-focus-label, .home .wall-keep')].filter(e => !/Newsreader/.test(getComputedStyle(e).fontFamily)).map(e => ({ cls: e.className, font: getComputedStyle(e).fontFamily })));
+          const wrong = await current.evaluate(() => [...document.querySelectorAll('.home .clock, .home .cap-date, .home .u, .home .u-label, .home .ph-name, .home .tile .label, .home .app-focus-name, .home .util-focus-label, .home .wall-keep')].filter(e => !/Newsreader/.test(getComputedStyle(e).fontFamily)).map(e => ({ cls: e.className, font: getComputedStyle(e).fontFamily })));
           check('Newsreader covers Home text ' + layout + '/' + controls, wrong.length === 0, wrong);
         }
       }
@@ -1073,6 +1073,19 @@ try {
     check('Warm return restores remote focus', (await state()).focusAction !== focus && (await call('where')).focusCount === 1);
     const clock = await current.locator('#caption .clock').textContent();
     check('Live 12-hour clock has no AM/PM', /^\s*\d{1,2}:\d{2}\s*$/.test(clock), clock);
+    const dates = await current.evaluate(() => [ShoreQA.dateText(2026, 11, 2), ShoreQA.dateText(2027, 0, 9), ShoreQA.dateText(2028, 1, 29)]);
+    check('Date uses the Wednesday 02 Dec 2026 format', same(dates, ['Wednesday 02 Dec 2026', 'Saturday 09 Jan 2027', 'Tuesday 29 Feb 2028']), dates);
+    const today = await current.evaluate(() => { const d = new Date(); return ShoreQA.dateText(d.getFullYear(), d.getMonth(), d.getDate()); });
+    check('Home shows today under the clock', (await current.locator('#caption .cap-date').textContent()) === today, today);
+    for (const layout of ['dock', 'list']) for (const width of [1920, 1280]) {
+      await current.setViewportSize({ width, height: width * 9 / 16 }); await look({ layout }); await scene('home');
+      const g = await current.evaluate(() => {
+        const r = e => e.getBoundingClientRect(), stage = r(document.getElementById('stage')), clock = r(document.querySelector('#caption .clock')), date = r(document.querySelector('#caption .cap-date'));
+        const overlaps = [...document.querySelectorAll('#utils .u, .home .tile, .home .ph-row, .home .dock')].map(r).filter(b => b.width && b.height && b.left < date.right && b.right > date.left && b.top < date.bottom && b.bottom > date.top).length;
+        return { below: date.top >= clock.bottom - 1, inside: date.left >= stage.left && date.right <= stage.right && date.bottom <= stage.bottom, aligned: ShoreQA.state().look.layout === 'list' ? Math.abs(date.right - clock.right) < 2 : Math.abs(date.left - clock.left) < 6, overlaps };
+      });
+      check(layout + ' date sits under the clock without overlap at ' + width, g.below && g.inside && g.aligned && g.overlaps === 0, g);
+    }
   });
   await run('Open rotation and browser fallback', async () => {
     await page({ seed: baseline({ mode: 'open' }) }); check('Open mode advances at cold start', (await state()).wallpaper === walls[1].id);
