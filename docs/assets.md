@@ -23,7 +23,7 @@ All fields use the centred 1920 x 1080 crop. The small panel backdrop comes from
 
 ## App icon
 
-The TV's Apps row shows `app/icon.png` (512 x 512), declared in `app/config.xml`. Its source is `scripts/app-icon.svg`: a framed photograph in the launcher's ink and olive colours. After editing the SVG, regenerate the PNG with `node scripts/build-app-icon.mjs`, then package and install as usual.
+The TV's Apps row shows `app/icon.png` (256 x 256, the size the TV is known to display), declared in `app/config.xml`. It is the CleanFrame wordmark in bundled Manrope, in the launcher's ink on its dark olive background. The source is `scripts/app-icon.html`; after editing it, regenerate the PNG with `node scripts/build-app-icon.mjs` (it refuses to write if Manrope fails to load or the title is too wide), then package and install as usual. Avoid picture-style icons: a framed landscape reads as a missing-image placeholder.
 
 ## Icon metrics
 
