@@ -491,7 +491,10 @@
   }
 
   /* ---------- Navigation targets ---------- */
-  function utils() { return ['art', 'apps', 'settings']; }
+  /* Art Mode exists only on The Frame. This build targets a TV without it, so Home omits that control;
+     set SHOW_ART_MODE to true to restore it. FrameDevice.art stays available. */
+  var SHOW_ART_MODE = false;
+  function utils() { return SHOW_ART_MODE ? ['art', 'apps', 'settings'] : ['apps', 'settings']; }
   /* prev/next run along the apps; out goes to the controls, inn comes back (or to a per-app action). */
   function axes() {
     var v = S.c.layout === 'list';
